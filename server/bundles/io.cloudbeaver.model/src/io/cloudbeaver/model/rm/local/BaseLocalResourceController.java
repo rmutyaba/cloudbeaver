@@ -1,6 +1,6 @@
 /*
  * DBeaver - Universal Database Manager
- * Copyright (C) 2010-2025 DBeaver Corp and others
+ * Copyright (C) 2010-2026 DBeaver Corp and others
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,6 +26,7 @@ import org.jkiss.dbeaver.model.DBPDataSourceFolder;
 import org.jkiss.dbeaver.model.app.DBPDataSourceRegistry;
 import org.jkiss.dbeaver.model.app.DBPProject;
 import org.jkiss.dbeaver.model.app.DBPWorkspace;
+import org.jkiss.dbeaver.model.connection.DBPConnectionConfiguration;
 import org.jkiss.dbeaver.model.fs.lock.LockManager;
 import org.jkiss.dbeaver.model.fs.lock.LockOptions;
 import org.jkiss.dbeaver.model.fs.lock.LockTarget;
@@ -45,6 +46,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 public abstract class BaseLocalResourceController implements RMController {
@@ -160,7 +162,9 @@ public abstract class BaseLocalResourceController implements RMController {
         @Nullable List<String> dataSourceIds
     ) throws DBException {
         try (var ignoredLock = lockController.lock(LockTarget.of(projectId), LockOptions.of("updateProjectDataSources"))) {
-            DBPProject project = getWebProject(projectId, false);
+            RMLocalProject project = getWebProject(projectId, false);
+            Map<String, DBPConnectionConfiguration> storedDataSourceConfigurations =
+                captureCurrentDataSourceConfigurations(project, dataSourceIds);
             return doFileWriteOperation(
                 projectId, project.getMetadataFolder(false),
                 () -> {
@@ -176,6 +180,16 @@ public abstract class BaseLocalResourceController implements RMController {
                         dataSourceIds == null
                     );
                     registry.checkForErrors();
+                    try {
+                        processLoadedDataSourceConfigurationUpdate(
+                            project,
+                            projectId,
+                            dataSourceIds,
+                            storedDataSourceConfigurations
+                        );
+                    } catch (DBException e) {
+                        registry.checkForErrors();
+                    }
                     log.debug("Save data sources configuration in project '" + projectId + "'");
                     ((DataSourcePersistentRegistry) registry).saveDataSources();
                     registry.checkForErrors();
@@ -183,6 +197,22 @@ public abstract class BaseLocalResourceController implements RMController {
                 }
             );
         }
+    }
+
+    @NotNull
+    protected Map<String, DBPConnectionConfiguration> captureCurrentDataSourceConfigurations(
+        @NotNull RMLocalProject project,
+        @Nullable List<String> dataSourceIds
+    ) {
+        return Map.of();
+    }
+
+    protected void processLoadedDataSourceConfigurationUpdate(
+        @NotNull RMLocalProject project,
+        @NotNull String projectId,
+        @Nullable List<String> dataSourceIds,
+        @NotNull Map<String, DBPConnectionConfiguration> storedDataSourceConfigurations
+    ) throws DBException {
     }
 
     @Override
