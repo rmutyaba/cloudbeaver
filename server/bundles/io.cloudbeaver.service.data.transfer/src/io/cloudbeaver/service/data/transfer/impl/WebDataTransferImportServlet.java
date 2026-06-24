@@ -97,6 +97,7 @@ public class WebDataTransferImportServlet extends WebServiceServletBase {
             String contextId = JSONUtils.getString(variables, "contextId");
             String resultId = JSONUtils.getString(variables, "resultsId");
             String processorId = JSONUtils.getString(variables, "processorId");
+            Map<String, Object> settings = JSONUtils.getObjectOrNull(variables, "settings");
 
             if (projectId == null || connectionId == null || contextId == null || resultId == null || processorId == null) {
                 throw new IllegalArgumentException("Missing required parameters");
@@ -122,7 +123,7 @@ public class WebDataTransferImportServlet extends WebServiceServletBase {
             }
 
             WebAsyncTaskInfo asyncImportDataContainer =
-                    dbwServiceDataTransfer.asyncImportDataContainer(processorId, filePath, webSQLResultsInfo, session);
+                    dbwServiceDataTransfer.asyncImportDataContainer(processorId, filePath, webSQLResultsInfo, settings, session);
             response.setContentType(HttpConstants.CONTENT_TYPE_JSON);
             Map<String, Object> parameters = new LinkedHashMap<>();
             parameters.put("id", asyncImportDataContainer.getId());

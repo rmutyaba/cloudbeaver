@@ -593,4 +593,13 @@ public class WebConnectionInfo {
         this.credentialsSavedInSession = credentialsSavedInSession;
     }
 
+    /**
+     * Database-dependent metadata describing the data import settings available for this connection
+     */
+    @Property
+    @NotNull
+    public WebDataImportSettings getDataImportSettings() {
+        return new WebDataImportSettings(dataSourceContainer);
+    }
+
 }
