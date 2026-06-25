@@ -19,7 +19,6 @@ package io.cloudbeaver.service.data.transfer.impl;
 import io.cloudbeaver.DBWConstants;
 import io.cloudbeaver.DBWebException;
 import io.cloudbeaver.model.WebAsyncTaskInfo;
-import io.cloudbeaver.model.WebDataImportSettings;
 import io.cloudbeaver.model.session.WebAsyncTaskProcessor;
 import io.cloudbeaver.model.session.WebSession;
 import io.cloudbeaver.server.CBConstants;
@@ -40,6 +39,7 @@ import org.jkiss.dbeaver.model.struct.DBSDataContainer;
 import org.jkiss.dbeaver.model.struct.DBSDataManipulator;
 import org.jkiss.dbeaver.model.struct.DBSEntity;
 import org.jkiss.dbeaver.model.struct.DBSObjectContainer;
+import org.jkiss.dbeaver.tools.transfer.DTConstants;
 import org.jkiss.dbeaver.tools.transfer.IDataTransferConsumer;
 import org.jkiss.dbeaver.tools.transfer.IDataTransferProcessor;
 import org.jkiss.dbeaver.tools.transfer.database.*;
@@ -395,12 +395,15 @@ public class WebServiceDataTransfer implements DBWServiceDataTransfer {
         if (CommonUtils.isEmpty(settings)) {
             return;
         }
-        // todo add more import settings here
-        String onDuplicateKeyMethod = CommonUtils.toString(
-            settings.get(WebDataImportSettings.SETTING_ON_DUPLICATE_KEY_METHOD), null);
-        if (!CommonUtils.isEmpty(onDuplicateKeyMethod)) {
-            consumerSettings.setOnDuplicateKeyInsertMethodId(onDuplicateKeyMethod);
-        }
+        consumerSettings.setOnDuplicateKeyInsertMethodId(CommonUtils.toString(
+            settings.get(DTConstants.PROP_ON_DUPLICATE_KEY_METHOD),
+            consumerSettings.getOnDuplicateKeyInsertMethodId()));
+        consumerSettings.setUseBulkLoad(CommonUtils.getBoolean(
+            settings.get(DTConstants.PROP_USE_BULK_LOAD),
+            consumerSettings.isUseBulkLoad()));
+        consumerSettings.setUseTransactions(CommonUtils.getBoolean(
+            settings.get(DTConstants.PROP_USE_TRANSACTIONS),
+            consumerSettings.isUseTransactions()));
     }
 
 }

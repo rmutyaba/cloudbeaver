@@ -24,26 +24,28 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
-public class ConnectionDataImportSettingsTest extends CloudbeaverDBTest {
+public class ConnectionDriverConfigurationTest extends CloudbeaverDBTest {
 
-    private static final String GQL_CONNECTION_DATA_IMPORT_SETTINGS = """
+    private static final String GQL_CONNECTION_DRIVER_CONFIGURATION = """
         query connectionInfo($projectId: ID!, $connectionId: ID!) {
           result: connectionInfo(projectId: $projectId, id: $connectionId) {
             id
-            dataImportSettings {
-              replaceMethods {
+            driverConfiguration {
+              onDuplicateKeyMethod {
                 id
                 name
                 description
               }
+              useBulkLoad
+              useTransactions
             }
           }
         }""";
 
     @Test
-    public void connectionExposesDataImportSettings() throws Exception {
+    public void connectionExposesDriverConfiguration() throws Exception {
         Map<String, Object> connection = client.sendQuery(
-            GQL_CONNECTION_DATA_IMPORT_SETTINGS,
+            GQL_CONNECTION_DRIVER_CONFIGURATION,
             Map.of(
                 "projectId", globalProject.getId(),
                 "connectionId", databaseContainer.getId()
@@ -52,11 +54,11 @@ public class ConnectionDataImportSettingsTest extends CloudbeaverDBTest {
         Assertions.assertNotNull(connection);
         Assertions.assertEquals(databaseContainer.getId(), JSONUtils.getString(connection, "id"));
 
-        Map<String, Object> dataImportSettings = JSONUtils.getObjectOrNull(connection, "dataImportSettings");
-        Assertions.assertNotNull(dataImportSettings, "dataImportSettings must be present on a connection");
+        Map<String, Object> driverConfiguration = JSONUtils.getObjectOrNull(connection, "driverConfiguration");
+        Assertions.assertNotNull(driverConfiguration, "driverConfiguration must be present on a connection");
 
-        List<Map<String, Object>> replaceMethods = JSONUtils.getObjectList(dataImportSettings, "replaceMethods");
-        Assertions.assertNotNull(replaceMethods, "replaceMethods must be a non-null list");
+        List<Map<String, Object>> replaceMethods = JSONUtils.getObjectList(driverConfiguration, "onDuplicateKeyMethod");
+        Assertions.assertNotNull(replaceMethods, "onDuplicateKeyMethod must be a non-null list");
 
         for (Map<String, Object> replaceMethod : replaceMethods) {
             Assertions.assertNotNull(JSONUtils.getString(replaceMethod, "id"), "replace method id must not be null");

@@ -20,14 +20,7 @@ import org.jkiss.code.NotNull;
 import org.jkiss.code.Nullable;
 import org.jkiss.dbeaver.model.meta.Property;
 
-/**
- * Generic metadata of a single allowed value (option) of a data import setting.
- * <p>
- * Shared by all enumerable data import settings (e.g. 'on duplicate key' replace methods) so that a new
- * DTO is not required per setting. The {@link #getId() id} is the value passed back in the import query
- * {@code settings} map for the corresponding setting.
- */
-public class WebDataImportSettingValueInfo {
+public class WebDriverConfigurationValueInfo {
 
     @NotNull
     private final String id;
@@ -36,7 +29,7 @@ public class WebDataImportSettingValueInfo {
     @Nullable
     private final String description;
 
-    public WebDataImportSettingValueInfo(@NotNull String id, @NotNull String name, @Nullable String description) {
+    public WebDriverConfigurationValueInfo(@NotNull String id, @NotNull String name, @Nullable String description) {
         this.id = id;
         this.name = name;
         this.description = description;

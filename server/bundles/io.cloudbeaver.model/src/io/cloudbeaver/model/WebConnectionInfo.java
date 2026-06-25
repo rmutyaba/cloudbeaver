@@ -594,12 +594,12 @@ public class WebConnectionInfo {
     }
 
     /**
-     * Database-dependent metadata describing the data import settings available for this connection
+     * Database-dependent driver configuration used to drive data import
      */
     @Property
     @NotNull
-    public WebDataImportSettings getDataImportSettings() {
-        return new WebDataImportSettings(dataSourceContainer);
+    public WebDriverConfiguration getDriverConfiguration() {
+        return new WebDriverConfiguration(dataSourceContainer);
     }
 
 }

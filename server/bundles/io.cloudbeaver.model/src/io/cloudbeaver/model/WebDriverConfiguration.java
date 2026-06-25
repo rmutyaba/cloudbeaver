@@ -17,37 +17,59 @@
 package io.cloudbeaver.model;
 
 import org.jkiss.code.NotNull;
+import org.jkiss.dbeaver.model.DBPDataSource;
 import org.jkiss.dbeaver.model.DBPDataSourceContainer;
+import org.jkiss.dbeaver.model.DBUtils;
 import org.jkiss.dbeaver.model.meta.Property;
 import org.jkiss.dbeaver.model.sql.SQLDialectInsertReplaceMethod;
 import org.jkiss.dbeaver.model.sql.SQLDialectMetadata;
+import org.jkiss.dbeaver.model.struct.DBSDataBulkLoader;
 import org.jkiss.utils.CommonUtils;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class WebDataImportSettings {
-
-    public static final String SETTING_ON_DUPLICATE_KEY_METHOD = "onDuplicateKeyMethod";
+public class WebDriverConfiguration {
 
     @NotNull
     private final DBPDataSourceContainer dataSourceContainer;
 
-    public WebDataImportSettings(@NotNull DBPDataSourceContainer dataSourceContainer) {
+    public WebDriverConfiguration(@NotNull DBPDataSourceContainer dataSourceContainer) {
         this.dataSourceContainer = dataSourceContainer;
     }
 
+    /**
+     * 'On duplicate key' replace methods supported by this connection's SQL dialect
+     */
     @Property
     @NotNull
-    public List<WebDataImportSettingValueInfo> getReplaceMethods() {
+    public List<WebDriverConfigurationValueInfo> getOnDuplicateKeyMethod() {
         SQLDialectMetadata dialect = dataSourceContainer.getDriver().getScriptDialect();
         List<SQLDialectInsertReplaceMethod> replaceMethods = dialect.getSupportedInsertReplaceMethodsDescriptors();
         if (CommonUtils.isEmpty(replaceMethods)) {
             return Collections.emptyList();
         }
         return replaceMethods.stream()
-            .map(method -> new WebDataImportSettingValueInfo(method.getId(), method.getLabel(), method.getDescription()))
+            .map(method -> new WebDriverConfigurationValueInfo(method.getId(), method.getLabel(), method.getDescription()))
             .collect(Collectors.toList());
+    }
+
+    /**
+     * Whether the connection's database supports bulk load during data import
+     */
+    @Property
+    public boolean isUseBulkLoad() {
+        DBPDataSource dataSource = dataSourceContainer.getDataSource();
+        return dataSource != null && DBUtils.getAdapter(DBSDataBulkLoader.class, dataSource) != null;
+    }
+
+    /**
+     * Whether the connection's database supports transaction
+     */
+    @Property
+    public boolean isUseTransactions() {
+        DBPDataSource dataSource = dataSourceContainer.getDataSource();
+        return dataSource != null && dataSource.getInfo().supportsTransactions();
     }
 }
