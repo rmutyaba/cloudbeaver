@@ -397,8 +397,16 @@ public class CBEmbeddedSecurityController<T extends ServletAuthApplication>
     @NotNull
     @Override
     public List<SMUserProvisioning> importUsers(@NotNull SMUserImportList userImportList) throws DBException {
-       try (var dbCon = database.openConnection()) {
-            return importUsers(dbCon, userImportList);
+        try (Connection dbCon = database.openConnection();
+            JDBCTransaction txn = new JDBCTransaction(dbCon)) {
+            try {
+                List<SMUserProvisioning> importedUsers = importUsers(dbCon, userImportList);
+                txn.commit();
+                return importedUsers;
+            } catch (Exception e) {
+                txn.rollback();
+                throw e;
+            }
        } catch (SQLException e) {
            log.error("Failed attempt import user: " + e.getMessage());
            return List.of();
