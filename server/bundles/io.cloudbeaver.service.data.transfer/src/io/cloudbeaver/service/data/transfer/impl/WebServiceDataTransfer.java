@@ -39,6 +39,7 @@ import org.jkiss.dbeaver.model.struct.DBSDataContainer;
 import org.jkiss.dbeaver.model.struct.DBSDataManipulator;
 import org.jkiss.dbeaver.model.struct.DBSEntity;
 import org.jkiss.dbeaver.model.struct.DBSObjectContainer;
+import org.jkiss.dbeaver.tools.transfer.DTConstants;
 import org.jkiss.dbeaver.tools.transfer.IDataTransferConsumer;
 import org.jkiss.dbeaver.tools.transfer.IDataTransferProcessor;
 import org.jkiss.dbeaver.tools.transfer.database.*;
@@ -237,6 +238,7 @@ public class WebServiceDataTransfer implements DBWServiceDataTransfer {
         @NotNull String processorId,
         @NotNull Path path,
         @NotNull WebSQLResultsInfo sqlContext,
+        @Nullable Map<String, Object> settings,
         @NotNull WebSession webSession
     ) throws DBWebException {
         webSession.addInfoMessage("Import data");
@@ -254,7 +256,7 @@ public class WebServiceDataTransfer implements DBWServiceDataTransfer {
                 try {
                     monitor.subTask("Import data using " + processor.getName());
                     try {
-                        importData(monitor, processor, (DBSDataManipulator) dataContainer, path);
+                        importData(monitor, processor, (DBSDataManipulator) dataContainer, path, settings);
                     } catch (Exception e) {
                         if (e instanceof DBException) {
                             throw e;
@@ -342,7 +344,8 @@ public class WebServiceDataTransfer implements DBWServiceDataTransfer {
         @NotNull DBRProgressMonitor monitor,
         @NotNull DataTransferProcessorDescriptor processor,
         @NotNull DBSDataManipulator dataContainer,
-        @NotNull Path path
+        @NotNull Path path,
+        @Nullable Map<String, Object> settings
     ) throws DBException {
         IDataTransferProcessor processorInstance = processor.getInstance();
 
@@ -354,6 +357,7 @@ public class WebServiceDataTransfer implements DBWServiceDataTransfer {
             DatabaseConsumerSettings databaseConsumerSettings = new DatabaseConsumerSettings();
             databaseConsumerSettings.setContainer((DBSObjectContainer) dataContainer.getDataSource());
             databaseConsumerSettings.setEnableQmLogging(true);
+            applyImportSettings(databaseConsumerSettings, settings);
             consumer.setSettings(databaseConsumerSettings);
 
             StreamProducerSettings producerSettings = new StreamProducerSettings();
@@ -382,6 +386,24 @@ public class WebServiceDataTransfer implements DBWServiceDataTransfer {
                 throw new DBWebException("Import failed cause: " + e.getMessage());
             }
         }
+    }
+
+    private void applyImportSettings(
+        @NotNull DatabaseConsumerSettings consumerSettings,
+        @Nullable Map<String, Object> settings
+    ) {
+        if (CommonUtils.isEmpty(settings)) {
+            return;
+        }
+        consumerSettings.setOnDuplicateKeyInsertMethodId(CommonUtils.toString(
+            settings.get(DTConstants.PROP_ON_DUPLICATE_KEY_METHOD),
+            consumerSettings.getOnDuplicateKeyInsertMethodId()));
+        consumerSettings.setUseBulkLoad(CommonUtils.getBoolean(
+            settings.get(DTConstants.PROP_USE_BULK_LOAD),
+            consumerSettings.isUseBulkLoad()));
+        consumerSettings.setUseTransactions(CommonUtils.getBoolean(
+            settings.get(DTConstants.PROP_USE_TRANSACTIONS),
+            consumerSettings.isUseTransactions()));
     }
 
 }

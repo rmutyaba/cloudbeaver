@@ -29,6 +29,7 @@ import io.cloudbeaver.service.sql.WebSQLContextInfo;
 import io.cloudbeaver.service.sql.WebSQLProcessor;
 import io.cloudbeaver.service.sql.WebSQLResultsInfo;
 import org.jkiss.code.NotNull;
+import org.jkiss.code.Nullable;
 import org.jkiss.dbeaver.DBException;
 import org.jkiss.dbeaver.model.rm.RMConstants;
 import org.jkiss.dbeaver.model.runtime.DBRProgressMonitor;
@@ -36,6 +37,7 @@ import org.jkiss.dbeaver.model.runtime.DBRProgressMonitor;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Web service implementation
@@ -64,6 +66,7 @@ public interface DBWServiceDataTransfer extends DBWService {
         @NotNull String processorId,
         @NotNull Path path,
         @NotNull WebSQLResultsInfo webSQLResultsInfo,
+        @Nullable Map<String, Object> settings,
         @NotNull WebSession webSession) throws DBWebException;
 
     @NotNull
